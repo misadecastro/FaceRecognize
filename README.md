@@ -4,9 +4,8 @@ Provider-agnostic face comparison for .NET. Hand it two images, get back whether
 and how similar the detected faces are — without your code knowing or caring which recognition backend
 answered.
 
-> **Status: skeleton (`0.1.0`).** The only provider that ships today is a **simulation** that always
-> reports 87.5%, whatever you upload. The contract is real and final; the recognition is not there yet.
-> See [What works today](#what-works-today).
+> **Status: `0.1.0`.** Real recognition works via AuraFace. A simulation provider also ships, for tests and
+> demos on machines without the 265 MB of models. See [What works today](#what-works-today).
 
 ## Why this exists
 
@@ -18,21 +17,31 @@ that asks for a comparison never learns which backend answered.
 
 ```bash
 dotnet add package Demarco.FaceRecognize            # the contract
-dotnet add package Demarco.FaceRecognize.Simulation # a provider (simulated, for now)
+dotnet add package Demarco.FaceRecognize.AuraFace   # real recognition
 ```
 
 ## Use
 
-With dependency injection:
+```csharp
+services
+    .AddFaceRecognize()
+    .AddAuraFaceProvider(o => o.ModelDirectory = "/models/auraface");
+```
+
+AuraFace needs its model files on disk — 265 MB, downloaded once, never packaged with the library. See
+[the provider's README](src/Demarco.FaceRecognize.AuraFace/README.md).
+
+For tests and demos on a machine without them, swap in the simulation. Note what does *not* change:
 
 ```csharp
-services.AddFaceRecognize().AddSimulationProvider();
+services.AddFaceRecognize().AddSimulationProvider();   // always 87.5%, ignores your images
 ```
 
 Without a container:
 
 ```csharp
-IFaceComparer comparer = new FaceComparer(new SimulationFaceComparisonProvider());
+IFaceComparer comparer = new FaceComparer(
+    new AuraFaceComparisonProvider(new AuraFaceOptions { ModelDirectory = "/models/auraface" }));
 ```
 
 Then compare. This is the code that never changes when the backend does:
@@ -85,24 +94,44 @@ Without the `_` arm your code compiles today and throws the day a new code ships
 | | Status |
 |---|---|
 | The comparison contract | Done and tested |
-| Provider swapping | Done, enforced by `ProviderSwapTests` |
+| **Real face recognition (AuraFace)** | **Done** — requires 265 MB of models on disk |
+| Provider swapping | Done, and proven against a real backend |
 | Logging, timing, guards | Done |
-| The simulation provider | Done — always succeeds at 87.5% |
-| **Real face recognition** | **Not implemented** |
-| AuraFace / Amazon Rekognition | Not implemented |
-| Image format validation | Not implemented (no backend decodes images yet) |
+| The simulation provider | Done — always 87.5%, for offline tests and demos |
+| Amazon Rekognition | Not implemented |
+| Liveness detection, face search, enrolment | Out of scope |
 
-The simulation does not read your images. Two photos of different people score 87.5%. So do two photos of
-a cat. It exists so consumer code can be written and demonstrated before a backend is available — never
-register it where a result will be trusted.
+Measured on the committed fixtures: the same person photographed years apart scores **57.3%**; different
+people score **6.9–22.5%**. Three data points, not a calibration — do not build a threshold on them.
+
+**AuraFace's accuracy varies by ethnicity**, as its authors state, and it is less accurate than the original
+ArcFace — the trade for being Apache 2.0 and commercially usable. If your system makes decisions about
+people, those are your constraints too.
+
+The simulation does not read your images at all. Two photos of different people score 87.5%; so do two
+photos of a cat. Never register it where a result will be trusted.
 
 ## Try it
 
 ```bash
+# Real recognition — needs the models
+AuraFace__ModelDirectory=/models/auraface dotnet run --project samples/Demarco.FaceRecognize.WebSample
+
+# Or without them: the harness falls back to the simulation and says so on the page
 dotnet run --project samples/Demarco.FaceRecognize.WebSample
 ```
 
-Upload two images and see the result. Full walkthrough: [docs/quickstart.md](docs/quickstart.md).
+Full walkthrough, including obtaining the models: [docs/quickstart.md](docs/quickstart.md).
+
+## Tests
+
+```bash
+dotnet test                                                                    # offline, no models needed
+dotnet test --settings tests/Demarco.FaceRecognize.Tests/with-models.runsettings # the real ones
+```
+
+The default run is green on a clean clone. The gated run is where AuraFace is actually exercised — if you
+touched the pipeline, run it.
 
 ## Repository layout
 
@@ -117,8 +146,8 @@ Every backend is a package under `src/` that depends on the core and that nothin
 requires zero changes to the core — that is the rule the whole design serves, and
 `ProviderSwapTests` is what keeps it honest.
 
-`Demarco.FaceRecognize.AuraFace` is deliberately unused and reserved for the package that performs *real*
-AuraFace recognition. Naming a stub after a real backend is how a stub ends up trusted in production.
+`Demarco.FaceRecognize.AuraFace` was reserved, and deliberately left empty, until it could hold *real*
+recognition. Naming a stub after a real backend is how a stub ends up trusted in production.
 
 ## Contributing a provider
 
@@ -133,6 +162,10 @@ Governance and the rules above: [.specify/memory/constitution.md](.specify/memor
 
 ## Versioning
 
-`0.1.0`. Pre-1.0 is deliberate: this contract has never met a real backend, and the first one may reveal a
-shape problem. `1.0.0` comes when a real backend has been implemented against this surface *unchanged* —
-that is evidence the contract holds, and until then freezing it would be a promise we cannot keep.
+`0.1.0`. The condition set for `1.0.0` — "a real backend implemented against this surface *unchanged*" — has
+now been met: AuraFace landed with zero changes to the core, verified by diff. That makes `1.0.0` a decision
+to take rather than a promise we cannot keep.
+
+It is not automatic. One backend is one data point, and it is a *local* one. Amazon Rekognition is remote,
+paid, quota-limited, and asynchronous at scale; it may yet have something to say about a contract shaped
+entirely by loading models off a disk.

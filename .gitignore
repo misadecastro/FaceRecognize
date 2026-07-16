@@ -26,6 +26,12 @@ coverage/
 packages/
 !packages/build/
 
+## AuraFace model files — never committed (FR-018).
+## glintr100.onnx is 249 MB, which GitHub rejects outright (100 MB limit) and NuGet cannot package (250 MB cap).
+## Obtain them from https://huggingface.co/fal/AuraFace-v1 and point AuraFaceOptions.ModelDirectory at them.
+models/
+*.onnx
+
 ## Secrets and local config — the library must never carry credentials (Constitution, Technology & Platform Constraints)
 *.env
 .env.*

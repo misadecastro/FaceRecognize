@@ -2,6 +2,9 @@
 
   <PropertyGroup>
     <IsTestProject>true</IsTestProject>
+
+    <!-- Excludes the model-dependent tests by default. See default.runsettings for why a Trait is not enough. -->
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)/default.runsettings</RunSettingsFilePath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -15,10 +18,16 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Demarco.FaceRecognize\Demarco.FaceRecognize.csproj" />
     <ProjectReference Include="..\..\src\Demarco.FaceRecognize.Simulation\Demarco.FaceRecognize.Simulation.csproj" />
+    <ProjectReference Include="..\..\src\Demarco.FaceRecognize.AuraFace\Demarco.FaceRecognize.AuraFace.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- Fixture images are committed and must reach the output directory. Provenance: Fixtures/Images/PROVENANCE.md -->
+  <ItemGroup>
+    <Content Include="Fixtures\Images\**\*.jpg" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

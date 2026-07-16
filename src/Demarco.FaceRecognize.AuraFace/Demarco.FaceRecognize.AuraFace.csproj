@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>Demarco.FaceRecognize.AuraFace</PackageId>
+    <Description>Real face recognition for Demarco.FaceRecognize using the AuraFace ONNX models (Apache 2.0, from fal.ai). The models are not included — you supply them.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Demarco.FaceRecognize\Demarco.FaceRecognize.csproj" />
+  </ItemGroup>
+
+  <!--
+    The pipeline internals stay internal — the public surface is only the options, the provider, its
+    exception, and the registration extension. The tests need in, because the decoding and alignment maths
+    is where this feature fails silently, and it must be tested directly rather than inferred from outcomes.
+  -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Demarco.FaceRecognize.Tests" />
+  </ItemGroup>
+
+  <!--
+    SkiaSharp, not ImageSharp. ImageSharp's licence is revenue-gated above 1M USD annual revenue for direct
+    dependencies. AuraFace was chosen precisely because it is Apache 2.0 where the original ArcFace weights
+    are non-commercial; adopting a revenue-gated image library would reinstate that same constraint one layer
+    down. See research.md D1.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.20.1" />
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="2.88.9" />
+  </ItemGroup>
+
+</Project>

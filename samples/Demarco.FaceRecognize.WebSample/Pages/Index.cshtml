@@ -1,18 +1,37 @@
 @page
 @model IndexModel
+@inject IConfiguration Configuration
 @{
     ViewData["Title"] = "Face comparison";
+
+    // Asked here, in the view, rather than added to the page model — Index.cshtml.cs is the file that
+    // requests comparisons, and keeping it untouched across the swap is the point being proven.
+    var isSimulated = string.IsNullOrWhiteSpace(Configuration["AuraFace:ModelDirectory"]);
 }
 
 <h1 class="display-6">Face comparison</h1>
 <p class="text-muted">A harness for exercising the Demarco.FaceRecognize library.</p>
 
-@* FR-014: the warning belongs where the stakeholder is actually looking. *@
-<div class="alert alert-warning" role="alert">
-    <strong>Simulated results.</strong> No face recognition is running. The active provider always
-    reports success at @Demarco.FaceRecognize.Simulation.SimulationFaceComparisonProvider.FixedSimilarityPercentage.ToString("F1")%,
-    whatever you upload — including two photos of different people. Do not read anything into the number.
-</div>
+@* The warning belongs where the stakeholder is actually looking — and it must tell the truth about
+   whichever provider is actually registered, which is why it asks rather than assumes. *@
+@if (isSimulated)
+{
+    <div class="alert alert-warning" role="alert">
+        <strong>Simulated results.</strong> No face recognition is running. The active provider always
+        reports success at @Demarco.FaceRecognize.Simulation.SimulationFaceComparisonProvider.FixedSimilarityPercentage.ToString("F1")%,
+        whatever you upload — including two photos of different people. Do not read anything into the number.
+        Set <code>AuraFace:ModelDirectory</code> to use real recognition.
+    </div>
+}
+else
+{
+    <div class="alert alert-info" role="alert">
+        <strong>Real recognition (AuraFace).</strong> The percentage reflects the faces. It is
+        <em>not</em> a probability that they are the same person, and choosing a threshold is yours to do.
+        AuraFace's accuracy <strong>varies by ethnicity</strong>, as its authors state — weigh that before
+        deploying it against people.
+    </div>
+}
 
 <form method="post" enctype="multipart/form-data" class="mb-4">
     <div asp-validation-summary="All" class="text-danger mb-3"></div>

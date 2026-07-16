@@ -123,8 +123,18 @@ would (FR-024). The dependency direction is one-way and enforced by project refe
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|--------------------------------------|
-| **Principle III** — the shipped provider does not pass the shared provider contract suite (no-face, corrupted-input, empty-input cases), and no image fixtures are committed | User decision (Q1 → C): the simulation always succeeds with a fixed percentage and never inspects its input. There is consequently nothing for a failure suite to exercise, and fixtures would assert nothing against a provider that does not decode images. Accepted as temporary and time-boxed: the deviation expires when the first real backend lands, at which point the suite and fixtures become mandatory and are built in full. | A simulation that *can* fail (spec Q1 option A/B) would satisfy the suite today, but was rejected by the user as scope beyond a skeleton. Retaining the gate anyway would mean writing a suite with no meaningful assertions — ceremony that reports green while proving nothing, which is worse than an honest, recorded gap. |
 | **Two interfaces** (`IFaceComparer` + `IFaceComparisonProvider`) instead of one | Centralises FR-015 logging, FR-016 payload exclusion, timing, and argument guards in the core so no provider author can get them wrong, and gives the core substance beyond bare contracts. See D2. | A single interface implemented directly by providers is simpler today and was seriously weighed against the skeleton-only scope. Rejected because it duplicates cross-cutting concerns into every future provider and makes FR-016 a matter of per-provider discipline; retrofitting the split later is a breaking change to every provider, whereas adding it now costs one class. |
 
-**Deviation review trigger**: the first feature introducing real recognition MUST revisit this table. The
-Principle III row is expected to be deleted at that point, not carried forward.
+### Principle III deviation — EXPIRED 2026-07-15
+
+This table previously carried a deviation: the simulated provider could not pass the shared provider contract
+suite, and no image fixtures were committed, because a provider that always succeeds and never inspects its
+input gives a failure suite nothing to exercise.
+
+Its expiry condition was *"the first feature that introduces a provider performing real recognition MUST build
+the shared contract suite and its fixtures, and MUST pass them in full"*.
+
+Feature `002-auraface-provider` met it. The suite lives in
+`tests/Demarco.FaceRecognize.Tests/Contract/FaceComparisonProviderContractTests.cs` and its real-recognition
+layer; the fixtures are committed with their provenance; AuraFace passes all of it. **The row is deleted
+rather than carried forward** — a deviation that never expires is just a rule nobody follows.

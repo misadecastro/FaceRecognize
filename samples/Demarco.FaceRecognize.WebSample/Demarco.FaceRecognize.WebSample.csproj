@@ -7,6 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Demarco.FaceRecognize\Demarco.FaceRecognize.csproj" />
     <ProjectReference Include="..\..\src\Demarco.FaceRecognize.Simulation\Demarco.FaceRecognize.Simulation.csproj" />
+    <ProjectReference Include="..\..\src\Demarco.FaceRecognize.AuraFace\Demarco.FaceRecognize.AuraFace.csproj" />
   </ItemGroup>
 
 </Project>

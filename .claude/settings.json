@@ -4,7 +4,17 @@
       "PowerShell(.specify/scripts/powershell/create-new-feature.ps1 -Json -ShortName \"library-skeleton\" \"vamos realizar a implementa��o a estrutura inicial da biblioteca, essa primeira implementa��o vamos fazer somente uma casca dos metodos simulando um retorno, vamos criar tamb�m um projeto web simples para testar a biblioteca\")",
       "PowerShell(.specify/scripts/powershell/setup-plan.ps1 -Json)",
       "PowerShell(.specify/scripts/powershell/update-agent-context.ps1 -AgentType claude)",
-      "PowerShell(.specify/scripts/powershell/check-prerequisites.ps1 -Json)"
+      "PowerShell(.specify/scripts/powershell/check-prerequisites.ps1 -Json)",
+      "PowerShell(.specify/scripts/powershell/create-new-feature.ps1 -Json -ShortName \"auraface-provider\" \"Agora vamos implementar o reconhecimento facial com a biblioteca AuraFace\")",
+      "WebSearch",
+      "WebFetch(domain:huggingface.co)",
+      "PowerShell(.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks)",
+      "PowerShell(dotnet new classlib -n Demarco.FaceRecognize.AuraFace -o src/Demarco.FaceRecognize.AuraFace -f net8.0)",
+      "PowerShell(dotnet sln add src/Demarco.FaceRecognize.AuraFace/Demarco.FaceRecognize.AuraFace.csproj)",
+      "PowerShell(dotnet add tests/Demarco.FaceRecognize.Tests/Demarco.FaceRecognize.Tests.csproj reference src/Demarco.FaceRecognize.AuraFace/Demarco.FaceRecognize.AuraFace.csproj)",
+      "PowerShell(Get-ChildItem models/auraface | ForEach-Object { \"$\\($_.Name\\): $\\([math]::Round\\($_.Length/1MB,1\\)\\) MB\" })",
+      "Bash(curl -s \"https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=incategory:%22Official%20portrait%20photographs%20of%20NASA%22&srnamespace=6&srlimit=50&format=json\")",
+      "Bash(python -c ' *)"
     ]
   }
 }

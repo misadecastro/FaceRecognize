@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+
+  <!--
+    The default `dotnet test` run must be green on a clean clone with no model files (SC-005, Constitution
+    Principle III). A [Trait] alone excludes nothing; it only makes filtering possible. Without this file the
+    model-dependent tests run by default and fail on any machine that has not downloaded 265 MB.
+
+    To run the gated tests, replace the settings file rather than adding a filter (vstest ANDs a command-line
+    filter with the one below, which would match nothing):
+
+        dotnet test [dash][dash]settings tests/Demarco.FaceRecognize.Tests/with-models.runsettings
+  -->
+  <RunConfiguration>
+    <TestCaseFilter>Category!=RequiresModels</TestCaseFilter>
+  </RunConfiguration>
+
+</RunSettings>

@@ -3,6 +3,7 @@
     <Project Path="samples/Demarco.FaceRecognize.WebSample/Demarco.FaceRecognize.WebSample.csproj" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/Demarco.FaceRecognize.AuraFace/Demarco.FaceRecognize.AuraFace.csproj" />
     <Project Path="src/Demarco.FaceRecognize.Simulation/Demarco.FaceRecognize.Simulation.csproj" />
     <Project Path="src/Demarco.FaceRecognize/Demarco.FaceRecognize.csproj" />
   </Folder>

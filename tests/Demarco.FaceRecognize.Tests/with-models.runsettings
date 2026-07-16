@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+
+  <!--
+    Runs the model-dependent tests: the AuraFace contract suite and the separation tests.
+
+        dotnet test [dash][dash]settings tests/Demarco.FaceRecognize.Tests/with-models.runsettings
+
+    Requires the AuraFace models on disk. Point AURAFACE_MODEL_DIR at them, or place them in
+    `models/auraface` at the repository root.
+
+    Why a settings file rather than a command-line filter: vstest ANDs a command-line filter with the one in
+    the default runsettings, so `Category=RequiresModels` becomes
+    `(Category!=RequiresModels)` AND `(Category=RequiresModels)` and matches nothing. Replacing the settings
+    file replaces the filter instead of combining with it.
+  -->
+  <RunConfiguration>
+    <TestCaseFilter>Category=RequiresModels</TestCaseFilter>
+  </RunConfiguration>
+
+</RunSettings>
