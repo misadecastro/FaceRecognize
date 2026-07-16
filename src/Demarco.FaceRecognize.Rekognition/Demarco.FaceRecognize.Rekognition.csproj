@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>Demarco.FaceRecognize.Rekognition</PackageId>
+    <Description>Face comparison for Demarco.FaceRecognize backed by Amazon Rekognition. Sends images to AWS — see the README's divergence table before switching from a local provider.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Demarco.FaceRecognize\Demarco.FaceRecognize.csproj" />
+  </ItemGroup>
+
+  <!--
+    The only new dependency. No image library: unlike AuraFace, this provider never decodes an image — it
+    counts bytes and forwards them, and format validity is the service's opinion, not ours (research D10).
+  -->
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.Rekognition" Version="3.7.500" />
+  </ItemGroup>
+
+  <!--
+    RekognitionErrorMapper is the product of this feature, so it is tested directly rather than only inferred
+    from outcomes. The public surface stays as narrow as the contract document says.
+  -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Demarco.FaceRecognize.Tests" />
+  </ItemGroup>
+
+</Project>

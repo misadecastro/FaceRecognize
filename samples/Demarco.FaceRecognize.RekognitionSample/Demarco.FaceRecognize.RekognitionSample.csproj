@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    A second harness, deliberately separate from Demarco.FaceRecognize.WebSample rather than sharing with it.
+    Sharing would mean editing that project, which this feature's spec forbids and verifies by diff (SC-005).
+    ~150 duplicated lines across two demo apps is the cheaper mistake.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Demarco.FaceRecognize\Demarco.FaceRecognize.csproj" />
+    <ProjectReference Include="..\..\src\Demarco.FaceRecognize.Rekognition\Demarco.FaceRecognize.Rekognition.csproj" />
+  </ItemGroup>
+
+</Project>

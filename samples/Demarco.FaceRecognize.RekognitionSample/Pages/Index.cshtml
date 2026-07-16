@@ -1,0 +1,89 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Face comparison — Amazon Rekognition";
+}
+
+<h1 class="display-6">Face comparison</h1>
+<p class="text-muted">A harness for exercising Demarco.FaceRecognize against Amazon Rekognition.</p>
+
+@* The warning belongs where the person uploading a photograph of someone actually reads it. *@
+<div class="alert alert-danger" role="alert">
+    <strong>Your images are sent to Amazon.</strong> Unlike the AuraFace harness, which never opens a socket,
+    every comparison here uploads both photographs to a third party. Each one is a billed AWS call.
+</div>
+
+@if (!Model.IsConfigured)
+{
+    <div class="alert alert-warning" role="alert">
+        <strong>Not configured.</strong> Set <code>Rekognition:Region</code> in <code>appsettings.json</code>,
+        or the <code>Rekognition__Region</code> environment variable, to an AWS region such as
+        <code>us-east-1</code>. Credentials are resolved by the AWS SDK's own chain — environment variables,
+        the shared profile, or the instance role.
+    </div>
+}
+
+<div class="alert alert-info" role="alert">
+    <strong>This provider does not behave like AuraFace.</strong> A photograph with several faces succeeds
+    here (comparing the largest face) where AuraFace refuses; a missing face in the second image is reported
+    as the first; and only PNG and JPEG are accepted. The percentages also differ between providers — different
+    models — which is expected and correct. The library promises the same contract, never the same number.
+</div>
+
+<form method="post" enctype="multipart/form-data" class="mb-4">
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="FirstImage" class="form-label">First image</label>
+        <input asp-for="FirstImage" type="file" class="form-control" accept="image/png,image/jpeg" />
+        <span asp-validation-for="FirstImage" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SecondImage" class="form-label">Second image</label>
+        <input asp-for="SecondImage" type="file" class="form-control" accept="image/png,image/jpeg" />
+        <span asp-validation-for="SecondImage" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary" disabled="@(!Model.IsConfigured)">Compare</button>
+</form>
+
+@if (Model.View is { } view)
+{
+    <div class="card">
+        <div class="card-body">
+            <h2 class="card-title h5">@view.Headline</h2>
+
+            @if (view.IsSuccess)
+            {
+                <p class="display-6 mb-1">@view.SimilarityPercentage!.Value.ToString("F1")% similar</p>
+                <p class="text-muted small">
+                    A percentage, not a probability that these are the same person. Choosing a threshold is
+                    yours to do — and a threshold calibrated on another provider does not carry over here.
+                </p>
+            }
+            else if (view.Detail is not null)
+            {
+                <p class="mb-1">@view.Detail</p>
+            }
+
+            <dl class="row mb-0 small text-muted">
+                @if (view.ProviderName is not null)
+                {
+                    <dt class="col-sm-3">Provider</dt>
+                    <dd class="col-sm-9"><code>@view.ProviderName</code></dd>
+                }
+                @if (view.DurationMs is not null)
+                {
+                    <dt class="col-sm-3">Duration</dt>
+                    <dd class="col-sm-9">@view.DurationMs.Value.ToString("F0") ms</dd>
+                }
+            </dl>
+        </div>
+    </div>
+}
+
+<div class="alert alert-secondary mt-4 small" role="alert">
+    <strong>Amazon's own guidance:</strong> if you use this to make a decision that affects someone's rights,
+    privacy, or access to services, have a human review the result before acting on it.
+</div>

@@ -4,38 +4,41 @@ Provider-agnostic face comparison for .NET. Hand it two images, get back whether
 and how similar the detected faces are — without your code knowing or caring which recognition backend
 answered.
 
-> **Status: `0.1.0`.** Real recognition works via AuraFace. A simulation provider also ships, for tests and
-> demos on machines without the 265 MB of models. See [What works today](#what-works-today).
+> **Status: `0.1.0`.** Three providers: AuraFace (local), Amazon Rekognition (remote), and a simulation for
+> offline tests. See [What works today](#what-works-today).
 
 ## Why this exists
 
-Recognition backends get replaced. AuraFace today, Amazon Rekognition tomorrow, something local the year
-after. This library exists so that the replacement is a registration change instead of a rewrite: the code
-that asks for a comparison never learns which backend answered.
+Recognition backends get replaced. AuraFace today, Amazon Rekognition tomorrow, something else the year after.
+This library exists so that the replacement is a registration change instead of a rewrite: the code that asks
+for a comparison never learns which backend answered.
+
+**That claim is now evidence rather than aspiration.** Three backends — a local ONNX pipeline, a remote paid
+service, and a stub — and the core package has not changed a byte since the day it was written. The line that
+requests a comparison is identical across all three.
 
 ## Install
 
 ```bash
-dotnet add package Demarco.FaceRecognize            # the contract
-dotnet add package Demarco.FaceRecognize.AuraFace   # real recognition
+dotnet add package Demarco.FaceRecognize              # the contract
+dotnet add package Demarco.FaceRecognize.AuraFace     # local recognition
+# or
+dotnet add package Demarco.FaceRecognize.Rekognition  # Amazon Rekognition
 ```
 
 ## Use
 
-```csharp
-services
-    .AddFaceRecognize()
-    .AddAuraFaceProvider(o => o.ModelDirectory = "/models/auraface");
-```
-
-AuraFace needs its model files on disk — 265 MB, downloaded once, never packaged with the library. See
-[the provider's README](src/Demarco.FaceRecognize.AuraFace/README.md).
-
-For tests and demos on a machine without them, swap in the simulation. Note what does *not* change:
+Pick a provider. Only this line changes:
 
 ```csharp
-services.AddFaceRecognize().AddSimulationProvider();   // always 87.5%, ignores your images
+services.AddFaceRecognize().AddAuraFaceProvider(o => o.ModelDirectory = "/models/auraface");
+services.AddFaceRecognize().AddRekognitionProvider(o => o.Region = "us-east-1");
+services.AddFaceRecognize().AddSimulationProvider();   // always 87.5%, never reads your images
 ```
+
+AuraFace needs 265 MB of models on disk, downloaded once, never packaged
+([README](src/Demarco.FaceRecognize.AuraFace/README.md)). Rekognition needs an AWS account and **sends your
+images to Amazon** ([README](src/Demarco.FaceRecognize.Rekognition/README.md)).
 
 Without a container:
 
@@ -91,15 +94,17 @@ Without the `_` arm your code compiles today and throws the day a new code ships
 
 ## What works today
 
-| | Status |
-|---|---|
-| The comparison contract | Done and tested |
-| **Real face recognition (AuraFace)** | **Done** — requires 265 MB of models on disk |
-| Provider swapping | Done, and proven against a real backend |
-| Logging, timing, guards | Done |
-| The simulation provider | Done — always 87.5%, for offline tests and demos |
-| Amazon Rekognition | Not implemented |
-| Liveness detection, face search, enrolment | Out of scope |
+| Provider | What it needs | Where your images go | Recognition verified by tests? |
+|---|---|---|---|
+| **AuraFace** | 265 MB of models on disk | Stay on your machine | **Yes** — against committed fixtures |
+| **Amazon Rekognition** | An AWS account; US$0.0010 per comparison | **Sent to Amazon** | **No** — the SDK client is faked |
+| **Simulation** | Nothing | Nowhere — it never reads them | n/a — it always returns 87.5% |
+
+Liveness detection, face search, and enrolment are out of scope.
+
+**The two real providers do not behave identically.** The contract is the same; the behaviour is not — several
+faces, no-face attribution, image formats, and when misconfiguration surfaces all differ. Before switching,
+read the [divergence table](src/Demarco.FaceRecognize.Rekognition/README.md#it-does-not-behave-like-the-auraface-provider).
 
 Measured on the committed fixtures: the same person photographed years apart scores **57.3%**; different
 people score **6.9–22.5%**. Three data points, not a calibration — do not build a threshold on them.
@@ -113,15 +118,17 @@ photos of a cat. Never register it where a result will be trusted.
 
 ## Try it
 
+Two harnesses, one per real provider. There is no in-app switch — run both and compare the screens.
+
 ```bash
-# Real recognition — needs the models
+# AuraFace. Without the models it falls back to the simulation and says so on the page.
 AuraFace__ModelDirectory=/models/auraface dotnet run --project samples/Demarco.FaceRecognize.WebSample
 
-# Or without them: the harness falls back to the simulation and says so on the page
-dotnet run --project samples/Demarco.FaceRecognize.WebSample
+# Amazon Rekognition. Needs AWS credentials; every comparison is billed and sends your images to Amazon.
+Rekognition__Region=us-east-1 dotnet run --project samples/Demarco.FaceRecognize.RekognitionSample
 ```
 
-Full walkthrough, including obtaining the models: [docs/quickstart.md](docs/quickstart.md).
+Walkthroughs: [AuraFace](docs/quickstart.md) · [Rekognition](docs/rekognition-quickstart.md).
 
 ## Tests
 
@@ -136,15 +143,18 @@ touched the pipeline, run it.
 ## Repository layout
 
 ```text
-src/Demarco.FaceRecognize/              the contract, and the core that guards/times/logs every call
-src/Demarco.FaceRecognize.Simulation/   the simulated provider
-tests/Demarco.FaceRecognize.Tests/      contract tests, and the provider-swap proof
-samples/…WebSample/                     a browser harness, consuming the library like any other app
+src/Demarco.FaceRecognize/               the contract, and the core that guards/times/logs every call
+src/Demarco.FaceRecognize.Simulation/    the simulated provider
+src/Demarco.FaceRecognize.AuraFace/      local ONNX recognition
+src/Demarco.FaceRecognize.Rekognition/   Amazon Rekognition
+tests/Demarco.FaceRecognize.Tests/       the shared contract suite, and the provider-swap proof
+samples/…WebSample/                      browser harness for AuraFace
+samples/…RekognitionSample/              browser harness for Rekognition
 ```
 
-Every backend is a package under `src/` that depends on the core and that nothing depends on. Adding one
-requires zero changes to the core — that is the rule the whole design serves, and
-`ProviderSwapTests` is what keeps it honest.
+Every backend is a package under `src/` that depends on the core and that nothing depends on. **Adding one
+requires zero changes to the core** — three backends in, that has held every time, and it is verified by diff
+rather than asserted.
 
 `Demarco.FaceRecognize.AuraFace` was reserved, and deliberately left empty, until it could hold *real*
 recognition. Naming a stub after a real backend is how a stub ends up trusted in production.
@@ -162,10 +172,16 @@ Governance and the rules above: [.specify/memory/constitution.md](.specify/memor
 
 ## Versioning
 
-`0.1.0`. The condition set for `1.0.0` — "a real backend implemented against this surface *unchanged*" — has
-now been met: AuraFace landed with zero changes to the core, verified by diff. That makes `1.0.0` a decision
-to take rather than a promise we cannot keep.
+`0.1.0`. The condition set for `1.0.0` — "a real backend implemented against this surface *unchanged*" — was
+met by AuraFace, and the decision was deferred pending Rekognition, on the grounds that a remote paid service
+might have something to say about a contract shaped by local inference.
 
-It is not automatic. One backend is one data point, and it is a *local* one. Amazon Rekognition is remote,
-paid, quota-limited, and asynchronous at scale; it may yet have something to say about a contract shaped
-entirely by loading models off a disk.
+It did, and the core still did not move. That is strong evidence.
+
+Two things still argue for waiting, and both are honest rather than procedural:
+
+- **Rekognition's real behaviour is not tested.** Its SDK client is faked, so this repository verifies our
+  reading of AWS's documentation, not AWS. Freezing a contract on an unverified provider is premature.
+- **The divergence table suggests the contract is *under*-specified rather than wrong.** There is no
+  vocabulary for "the backend chose a face for you", so consumers learn it from prose. `1.0.0` would freeze
+  that gap along with everything else.
