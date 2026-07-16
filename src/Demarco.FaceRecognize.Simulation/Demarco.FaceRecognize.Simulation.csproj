@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>Demarco.FaceRecognize.Simulation</PackageId>
+    <Description>SIMULATION ONLY. A fake face comparison provider that always succeeds with a fixed similarity percentage. For development and demos — never for production.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Demarco.FaceRecognize\Demarco.FaceRecognize.csproj" />
+  </ItemGroup>
+
+</Project>

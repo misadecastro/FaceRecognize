@@ -1,0 +1,22 @@
+<Project>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!--
+    Shipped packages only. Version 0.1.0 is deliberate: the contract has never met a real backend,
+    so freezing at 1.0.0 would promise stability we cannot yet back. See contracts/public-api.md.
+  -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Version>0.1.0</Version>
+    <Authors>Demarco</Authors>
+    <Company>Demarco</Company>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageReadmeFile Condition="Exists('$(MSBuildProjectDirectory)/README.md')">README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/README.md')">
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,70 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Face comparison";
+}
+
+<h1 class="display-6">Face comparison</h1>
+<p class="text-muted">A harness for exercising the Demarco.FaceRecognize library.</p>
+
+@* FR-014: the warning belongs where the stakeholder is actually looking. *@
+<div class="alert alert-warning" role="alert">
+    <strong>Simulated results.</strong> No face recognition is running. The active provider always
+    reports success at @Demarco.FaceRecognize.Simulation.SimulationFaceComparisonProvider.FixedSimilarityPercentage.ToString("F1")%,
+    whatever you upload — including two photos of different people. Do not read anything into the number.
+</div>
+
+<form method="post" enctype="multipart/form-data" class="mb-4">
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="FirstImage" class="form-label">First image</label>
+        <input asp-for="FirstImage" type="file" class="form-control" accept="image/*" />
+        <span asp-validation-for="FirstImage" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SecondImage" class="form-label">Second image</label>
+        <input asp-for="SecondImage" type="file" class="form-control" accept="image/*" />
+        <span asp-validation-for="SecondImage" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Compare</button>
+</form>
+
+@if (Model.View is { } view)
+{
+    <div class="card">
+        <div class="card-body">
+            <h2 class="card-title h5">@view.Headline</h2>
+
+            @if (view.IsSuccess)
+            {
+                @* One decimal place on purpose — a real backend returns fractions, and this is where a
+                   formatting mistake would show up. *@
+                <p class="display-6 mb-1">@view.SimilarityPercentage!.Value.ToString("F1")% similar</p>
+                <p class="text-muted small">
+                    This library reports a percentage. Deciding whether that means "same person" is
+                    yours — the right threshold depends on your risk tolerance.
+                </p>
+            }
+            else if (view.Detail is not null)
+            {
+                <p class="mb-1">@view.Detail</p>
+            }
+
+            <dl class="row mb-0 small text-muted">
+                @if (view.ProviderName is not null)
+                {
+                    <dt class="col-sm-3">Provider</dt>
+                    <dd class="col-sm-9"><code>@view.ProviderName</code></dd>
+                }
+                @if (view.DurationMs is not null)
+                {
+                    <dt class="col-sm-3">Duration</dt>
+                    <dd class="col-sm-9">@view.DurationMs.Value.ToString("F1") ms</dd>
+                }
+            </dl>
+        </div>
+    </div>
+}

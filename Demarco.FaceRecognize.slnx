@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/Demarco.FaceRecognize.WebSample/Demarco.FaceRecognize.WebSample.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Demarco.FaceRecognize.Simulation/Demarco.FaceRecognize.Simulation.csproj" />
+    <Project Path="src/Demarco.FaceRecognize/Demarco.FaceRecognize.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Demarco.FaceRecognize.Tests/Demarco.FaceRecognize.Tests.csproj" />
+  </Folder>
+</Solution>

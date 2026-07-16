@@ -1,0 +1,39 @@
+## .NET build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+
+## Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.sln.docstates
+
+## Test results
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+coverage/
+
+## NuGet
+*.nupkg
+*.snupkg
+packages/
+!packages/build/
+
+## Secrets and local config — the library must never carry credentials (Constitution, Technology & Platform Constraints)
+*.env
+.env.*
+appsettings.*.local.json
+secrets.json
+
+## OS noise
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp

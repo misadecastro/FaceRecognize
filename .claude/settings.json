@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(.specify/scripts/powershell/create-new-feature.ps1 -Json -ShortName \"library-skeleton\" \"vamos realizar a implementa��o a estrutura inicial da biblioteca, essa primeira implementa��o vamos fazer somente uma casca dos metodos simulando um retorno, vamos criar tamb�m um projeto web simples para testar a biblioteca\")",
+      "PowerShell(.specify/scripts/powershell/setup-plan.ps1 -Json)",
+      "PowerShell(.specify/scripts/powershell/update-agent-context.ps1 -AgentType claude)",
+      "PowerShell(.specify/scripts/powershell/check-prerequisites.ps1 -Json)"
+    ]
+  }
+}

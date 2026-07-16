@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    A demonstration harness, never a shipped artifact. It consumes the library through its public
+    packages exactly as an external consumer would (FR-024).
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Demarco.FaceRecognize\Demarco.FaceRecognize.csproj" />
+    <ProjectReference Include="..\..\src\Demarco.FaceRecognize.Simulation\Demarco.FaceRecognize.Simulation.csproj" />
+  </ItemGroup>
+
+</Project>
